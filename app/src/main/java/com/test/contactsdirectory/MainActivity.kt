@@ -4,6 +4,8 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.util.Log
 import android.view.View
 import android.widget.Toast
@@ -12,9 +14,11 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import com.test.contactsdirectory.databinding.ActivityMainBinding
 import com.test.contactsdirectory.ui.ContactAdapter
 import com.test.contactsdirectory.ui.ContactViewModel
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
@@ -111,8 +115,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupObservers() {
-        viewModel.allContacts.observe(this) { contacts ->
-            adapter.submitList(contacts)
+        lifecycleScope.launch {
+            viewModel.filteredContacts.collect { contacts ->
+                adapter.submitList(contacts)
+            }
         }
 
         viewModel.isLoading.observe(this) { isLoading ->
@@ -126,7 +132,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
+        binding.etSearch.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
 
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                val query = s?.toString() ?: ""
+                Log.d("Contacts", "→ Searching: '$query'")
+                viewModel.search(query)
+            }
+
+            override fun afterTextChanged(s: Editable?) {}
+        })
     }
 
     private fun loadContacts() {

@@ -2,20 +2,21 @@ package com.test.contactsdirectory.data
 
 import android.content.Context
 import android.provider.ContactsContract
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 
 class ContactRepository(context: Context) {
     private val appContext = context.applicationContext
-    private val _allContacts = MutableLiveData<List<Contact>>()
-    val allContacts: LiveData<List<Contact>> = _allContacts
+    private val _allContacts = MutableStateFlow<List<Contact>>(emptyList())
+    val allContacts: Flow<List<Contact>> = _allContacts.asStateFlow()
 
     suspend fun loadContactsFromDevice() {
         withContext(Dispatchers.IO) {
             val contacts = fetchContactsFromProvider()
-            _allContacts.postValue(contacts)
+            _allContacts.emit(contacts)
         }
     }
 
