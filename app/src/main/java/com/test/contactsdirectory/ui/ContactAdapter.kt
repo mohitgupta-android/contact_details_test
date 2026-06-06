@@ -1,7 +1,10 @@
 package com.test.contactsdirectory.ui
 
+import android.app.AlertDialog
 import android.content.Intent
+import android.net.Uri
 import android.provider.ContactsContract
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
@@ -11,6 +14,11 @@ import com.test.contactsdirectory.data.Contact
 import com.test.contactsdirectory.databinding.ContactItemBinding
 
 class ContactAdapter : ListAdapter<Contact, ContactAdapter.ContactViewHolder>(ContactDiffCallback()) {
+    private var onDeleteListener: ((Uri) -> Unit)? = null
+
+    fun setOnDeleteListener(listener: (Uri) -> Unit) {
+        this.onDeleteListener = listener
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ContactViewHolder {
         val binding = ContactItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -32,7 +40,19 @@ class ContactAdapter : ListAdapter<Contact, ContactAdapter.ContactViewHolder>(Co
                     }
                     itemView.context.startActivity(intent)
                 }
+                root.setOnLongClickListener {
+                    showDeleteConfirmation(contact)
+                    true
+                }
             }
+        }
+
+        private fun showDeleteConfirmation(contact: Contact) {
+            Log.d("Contacts", " Long pressing: ${contact.name}")
+                    Log.i("Contacts", " Deleting... ${contact.name}")
+                    val contactUri = ContactsContract.Contacts.getLookupUri(contact.id.toLong(), contact.lookupKey)
+                    onDeleteListener?.invoke(contactUri)
+
         }
     }
 }
