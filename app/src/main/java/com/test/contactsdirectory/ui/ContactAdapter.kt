@@ -1,5 +1,7 @@
 package com.test.contactsdirectory.ui
 
+import android.content.Intent
+import android.provider.ContactsContract
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
@@ -24,6 +26,12 @@ class ContactAdapter : ListAdapter<Contact, ContactAdapter.ContactViewHolder>(Co
             binding.apply {
                 contactName.text = contact.name
                 contactPhone.text = contact.phoneNumber.ifEmpty { "No phone number" }
+                root.setOnClickListener {
+                    val intent = Intent(Intent.ACTION_VIEW).apply {
+                        data = ContactsContract.Contacts.getLookupUri(contact.id.toLong(), contact.lookupKey)
+                    }
+                    itemView.context.startActivity(intent)
+                }
             }
         }
     }

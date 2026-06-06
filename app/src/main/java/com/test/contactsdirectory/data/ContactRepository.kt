@@ -25,6 +25,7 @@ class ContactRepository(context: Context) {
 
         val projection = arrayOf(
             ContactsContract.Contacts._ID,
+            ContactsContract.Contacts.LOOKUP_KEY,
             ContactsContract.Contacts.DISPLAY_NAME,
             ContactsContract.Contacts.HAS_PHONE_NUMBER
         )
@@ -38,6 +39,7 @@ class ContactRepository(context: Context) {
         )?.use { cursor ->
             while (cursor.moveToNext()) {
                 val id = cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.Contacts._ID))
+                val lookupKey = cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.Contacts.LOOKUP_KEY))
                 val name = cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.Contacts.DISPLAY_NAME))
                 val hasPhone = cursor.getInt(cursor.getColumnIndexOrThrow(ContactsContract.Contacts.HAS_PHONE_NUMBER)) > 0
 
@@ -48,6 +50,7 @@ class ContactRepository(context: Context) {
 
                 contacts.add(Contact(
                     id = id,
+                    lookupKey = lookupKey,
                     name = name,
                     phoneNumber = phoneNumber
                 ))
