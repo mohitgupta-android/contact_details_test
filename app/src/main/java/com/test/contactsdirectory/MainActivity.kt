@@ -25,9 +25,11 @@ class MainActivity : AppCompatActivity() {
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { isGranted ->
+
         if (isGranted) {
             loadContacts()
         }
+
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,14 +37,22 @@ class MainActivity : AppCompatActivity() {
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
+        initData()
         setupRecyclerView()
         setupObservers()
         setupListeners()
     }
 
+    private fun initData() {
+        if (hasContactsPermission()) {
+            loadContacts()
+        } else {
+            requestContactsPermission()
+        }
+    }
+
     private fun setupRecyclerView() {
-        binding.contactsRecyclerView.adapter = adapter
+        binding.contactsRV.adapter = adapter
     }
 
     private fun setupObservers() {
@@ -51,23 +61,17 @@ class MainActivity : AppCompatActivity() {
         }
 
         viewModel.isLoading.observe(this) { isLoading ->
-            binding.loadingProgressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
+            binding.loadingPB.visibility = if (isLoading) View.VISIBLE else View.GONE
         }
 
         viewModel.error.observe(this) { error ->
-            binding.errorTextView.visibility = if (error != null) View.VISIBLE else View.GONE
-            binding.errorTextView.text = error
+            binding.errorTV.visibility = if (error != null) View.VISIBLE else View.GONE
+            binding.errorTV.text = error
         }
     }
 
     private fun setupListeners() {
-        binding.loadContactsButton.setOnClickListener {
-            if (hasContactsPermission()) {
-                loadContacts()
-            } else {
-                requestContactsPermission()
-            }
-        }
+
     }
 
     private fun loadContacts() {
